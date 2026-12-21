@@ -3,6 +3,7 @@ import express from "express";
 import { db } from "./db.js";
 import { router as authRouter } from "./api/auth.js";
 import { router as restaurantRouter } from "./api/restaurants.js";
+import { router as cartRouter } from "./api/cart.js";
 
 const app = express();
 app.use(express.json());
@@ -19,5 +20,6 @@ app.get("/health", async (_req, res) => {
 
 app.use(authRouter);
 app.use(restaurantRouter);
+app.use(cartRouter);
 
 app.listen(process.env.PORT ?? 4000, () => console.log("server running"));
