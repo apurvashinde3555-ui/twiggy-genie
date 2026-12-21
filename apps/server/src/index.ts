@@ -1,10 +1,11 @@
 import "dotenv/config";
 import express from "express";
-import pg from "pg";
+import { db } from "./db.js";
+import { router as authRouter } from "./api/auth.js";
+import { router as restaurantRouter } from "./api/restaurants.js";
 
 const app = express();
 app.use(express.json());
-const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 app.get("/health", async (_req, res) => {
   try {
@@ -15,5 +16,8 @@ app.get("/health", async (_req, res) => {
     res.status(500).json({ ok: false });
   }
 });
+
+app.use(authRouter);
+app.use(restaurantRouter);
 
 app.listen(process.env.PORT ?? 4000, () => console.log("server running"));
