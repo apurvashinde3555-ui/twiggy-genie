@@ -19,7 +19,8 @@ export type SearchFilters = {
   limit?: number;
 };
 
-function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
+
+export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const rad = (d: number) => (d * Math.PI) / 180;
   const dLat = rad(bLat - aLat);
   const dLng = rad(bLng - aLng);
@@ -30,7 +31,7 @@ function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): num
 }
 
 // 5 minutes handover + 3 minutes per km (about 20 km/h in city traffic)
-function travelMinutes(km: number): number {
+export function travelMinutes(km: number): number {
   return Math.round(5 + km * 3);
 }
 
