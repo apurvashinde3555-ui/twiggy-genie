@@ -109,7 +109,7 @@ export async function previewOrder(userId: number) {
       : "Show this preview to the user and wait for their yes before placing the order.",
   };
 }
-
+const askedTwice = new Set<string>();
 export async function placeOrder(userId: number, confirmationId: string, confirmHighValue = false) {
   const client = await db.connect();
   try {
@@ -129,7 +129,7 @@ export async function placeOrder(userId: number, confirmationId: string, confirm
     const v = validate(rows, await getProfile(userId));
     if (cartHash(rows) !== c.cart_hash)
       throw new CartError("cart_changed", "your cart changed since the preview; preview again", 409);
-    if (c.needs_second && !confirmHighValue)
+    if (c.needs_second && (!confirmHighValue || !askedTwice.has(confirmationId)) && askedTwice.add(confirmationId))
       throw new CartError(
         "second_confirmation_required",
         `order total ₹${v.total} is above ₹${HIGH_VALUE}; ask the user to confirm again, then place with confirm_high_value=true`,

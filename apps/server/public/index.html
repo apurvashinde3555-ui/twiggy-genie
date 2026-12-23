@@ -150,6 +150,7 @@ function showPreview(p) {
   btn.onclick = async () => {
     if (p.requires_second_confirmation && !sure) {
       sure = true;
+            await api("/api/orders/place", { confirmation_id: p.confirmation_id }).catch(() => {});
       btn.textContent = "Above ₹2000. Confirm again";
       say("Your total is above ₹2000. Type yes again or click the button to confirm.", "bot");
       return;
