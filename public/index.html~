@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #fff7f0; color: #222; }
+  main { display: flex; flex-wrap: wrap; gap: 16px; max-width: 960px; margin: auto; }
+  section, aside { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 16px; }
+  section { flex: 2 1 320px; }
+  aside { flex: 1 1 240px; }
+  #log { height: 55vh; overflow-y: auto; }
+  #log p { white-space: pre-wrap; padding: 10px; border-radius: 10px; background: #f3f3f3; }
+  #log p.user { background: #ffe3cc; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px; }
+  button { padding: 10px 14px; border: 0; border-radius: 8px; background: #fc8019; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>Twiggy Genie</h2>
+    <p><small>Demo user: vegetarian, peanut allergy, Pune</small></p>
+    <div id="log"></div>
+    <form id="form">
+      <input id="text" placeholder="Spicy food under 300" maxlength="500" required>
+      <button id="send">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h3>Cart</h3>
+    <div id="cart">Empty</div>
+    <div id="order"></div>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const history = [];
+let token;
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.message || data.error);
+  return data;
+}
+
+async function login() {
+  if (token) return;
+  token = (await api("/api/eval/token", { diet: "veg", allergens: ["peanut"], city: "Pune" })).token;
+}
+
+async function showCart() {
+  const c = await api("/api/cart");
+  const box = $("cart");
+  box.textContent = "";
+  if (!c.items.length) return add(box, "p", "Empty");
+  for (const i of c.items) add(box, "p", i.quantity + " x " + i.name + " = ₹" + i.line_total);
+  add(box, "strong", "Total: ₹" + c.total);
+}
+
+function showPreview(p) {
+  const box = $("order");
+  box.textContent = "";
+  if (!p) return;
+  add(box, "h3", "Confirm your order");
+  add(box, "p", p.restaurant.name);
+  for (const i of p.items) add(box, "p", i.quantity + " x " + i.name + " = ₹" + i.line_total);
+  add(box, "p", "Total: ₹" + p.total + " | about " + p.eta_minutes + " min");
+  add(box, "p", "Deliver to: " + p.delivery_address);
+  const btn = add(box, "button", "Confirm order");
+  let sure = false;
+  btn.onclick = async () => {
+    if (p.requires_second_confirmation && !sure) {
+      sure = true;
+      btn.textContent = "Above ₹2000. Click again to confirm";
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const o = await api("/api/orders/place", { confirmation_id: p.confirmation_id, confirm_high_value: sure });
+      box.textContent = "Order #" + o.order_id + " placed. Total ₹" + o.total;
+      await showCart();
+    } catch (e) {
+      box.textContent = "Not placed: " + e.message;
+    }
+  };
+}
+
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  $("text").value = "";
+  $("send").disabled = true;
+  add($("log"), "p", text, "user");
+  history.push({ role: "user", text });
+  try {
+    await login();
+    const r = await api("/api/chat", { messages: history.slice(-12) });
+    const reply = r.reply || "Please try again.";
+    history.push({ role: "model", text: reply.slice(0, 4000) });
+    add($("log"), "p", reply);
+    await showCart();
+    showPreview(r.preview);
+  } catch (e) {
+    history.pop();
+    add($("log"), "p", "Error: " + e.message);
+  }
+  $("send").disabled = false;
+  $("log").scrollTop = $("log").scrollHeight;
+};
+</script>
+</body>
+</html>

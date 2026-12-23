@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #f6f6f8; color: #1f2230; }
+  header { height: 68px; padding: 12px 24px; color: #fff; background: linear-gradient(90deg, #fc8019, #ff5f3d); }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { opacity: .9; }
+  main { display: grid; grid-template-columns: 1fr 320px; gap: 16px; max-width: 1100px; height: calc(100vh - 68px); margin: auto; padding: 16px; }
+  section, aside { background: #fff; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.07); min-height: 0; }
+  section { display: flex; flex-direction: column; }
+  aside { padding: 18px; overflow-y: auto; }
+  #log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; flex-shrink: 0; padding: 11px 15px; border-radius: 16px; line-height: 1.5; }
+  .bot { align-self: flex-start; background: #f1f2f6; border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; background: #fc8019; color: #fff; border-bottom-right-radius: 4px; }
+  .typing { animation: blink 1s infinite alternate; }
+  @keyframes blink { from { opacity: .3; } to { opacity: 1; } }
+  .plain { min-height: 8px; }
+  .shop { margin-top: 10px; padding-bottom: 4px; border-bottom: 2px solid #fc8019; font-weight: 700; font-size: 16px; }
+  .dish { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px dashed #ccc; }
+  .dish button { flex-shrink: 0; padding: 4px 16px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; }
+  #chips button { background: #fff3e8; color: #c75d06; border: 1px solid #ffd3ad; }
+  form { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid #eee; }
+  input { flex: 1; min-width: 0; padding: 12px 16px; border: 1px solid #ddd; border-radius: 24px; font-size: 15px; outline: none; }
+  input:focus { border-color: #fc8019; }
+  button { padding: 9px 16px; border: 0; border-radius: 22px; background: #fc8019; color: #fff; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  h3 { margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 14px; }
+  .total { border-top: 1px dashed #ccc; padding-top: 10px; font-weight: 700; font-size: 16px; }
+  .muted { color: #777; font-size: 13px; }
+  #order:not(:empty) { margin-top: 18px; padding: 14px; border: 2px solid #fc8019; border-radius: 14px; }
+  #order button { width: 100%; margin-top: 8px; background: #16a34a; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    section { height: 75vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Twiggy Genie</h1>
+  <small>Vegetarian · No peanuts · Pune</small>
+</header>
+<main>
+  <section>
+    <div id="log">
+      <div class="msg bot">Hi! I'm Genie. Tell me what you feel like eating. I only suggest food that fits your diet.</div>
+    </div>
+    <div id="chips">
+      <button type="button">Spicy food under 300</button>
+      <button type="button">Show my cart</button>
+      <button type="button">Place my order</button>
+    </div>
+    <form id="form">
+      <input id="text" placeholder="Ask Genie for food..." maxlength="500" autocomplete="off" required>
+      <button id="send">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h3>Your cart</h3>
+    <div id="cart" class="muted">Your cart is empty</div>
+    <div id="order"></div>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const chat = [];
+let token;
+let busy = false;
+let confirmByText = null;
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+
+function line(parent, left, right, cls) {
+  const row = add(parent, "div", "", "row " + (cls || ""));
+  add(row, "span", left);
+  add(row, "span", right);
+}
+
+function rich(parent, text) {
+  text.split("**").forEach((part, i) => add(parent, i % 2 ? "b" : "span", part));
+}
+
+function say(text, cls) {
+  const el = add($("log"), "div", "", "msg " + cls);
+  const bot = cls.startsWith("bot");
+  for (const raw of text.split("\n")) {
+    const dish = bot && raw.match(/\bD\d{4}\b/);
+    const shop = bot && !dish && raw.match(/\bR\d{3}\b/);
+    let value = dish || shop ? raw.replace(/^\s*(-|•|\d+\.)\s+/, "") : raw;
+    if (dish && !value.includes("**")) value = value.replace(/(D\d{4}\]?\s*[–-]\s*)(.+?)(\s+[–-]\s)/, "$1**$2**$3");
+    const row = add(el, "div", "", dish ? "dish" : shop ? "shop" : "plain");
+    rich(add(row, "span", ""), value);
+    if (dish) add(row, "button", "Add").onclick = () => sendMessage("add 1 of " + dish[0]);
+  }
+  $("log").scrollTop = $("log").scrollHeight;
+  return el;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.message || data.error);
+  return data;
+}
+
+async function showCart() {
+  const c = await api("/api/cart");
+  const box = $("cart");
+  box.textContent = "";
+  box.className = "";
+  if (!c.items.length) {
+    box.className = "muted";
+    box.textContent = "Your cart is empty";
+    return;
+  }
+  for (const i of c.items) line(box, i.quantity + " × " + i.name, "₹" + i.line_total);
+  line(box, "Total", "₹" + c.total, "total");
+}
+
+function showPreview(p) {
+  const box = $("order");
+  box.textContent = "";
+  confirmByText = null;
+  if (!p) return;
+  add(box, "h3", "Confirm your order");
+  add(box, "b", p.restaurant.name);
+  for (const i of p.items) line(box, i.quantity + " × " + i.name, "₹" + i.line_total);
+  line(box, "Total", "₹" + p.total, "total");
+  add(box, "div", "About " + p.eta_minutes + " min. Deliver to: " + p.delivery_address, "muted");
+  const btn = add(box, "button", "Confirm order");
+  let sure = false;
+  btn.onclick = async () => {
+    if (p.requires_second_confirmation && !sure) {
+      sure = true;
+      btn.textContent = "Above ₹2000. Confirm again";
+      say("Your total is above ₹2000. Type yes again or click the button to confirm.", "bot");
+      return;
+    }
+    btn.disabled = true;
+    confirmByText = null;
+    try {
+      const o = await api("/api/orders/place", { confirmation_id: p.confirmation_id, confirm_high_value: sure });
+      box.textContent = "";
+      const done = "Order #" + o.order_id + " placed. Total ₹" + o.total;
+      say(done, "bot");
+      chat.push({ role: "model", text: done });
+      await showCart();
+    } catch (e) {
+      box.textContent = "Not placed: " + e.message;
+    }
+  };
+  confirmByText = () => btn.click();
+}
+
+async function sendMessage(text) {
+  if (busy || !text) return;
+  if (confirmByText && /^(yes|yes please|confirm)[.!]?$/i.test(text)) {
+    $("text").value = "";
+    say(text, "user");
+    confirmByText();
+    return;
+  }
+  confirmByText = null;
+  busy = true;
+  $("send").disabled = true;
+  $("text").value = "";
+  say(text, "user");
+  chat.push({ role: "user", text });
+  const wait = say("Genie is thinking...", "bot typing");
+  try {
+    if (!token) token = (await api("/api/eval/token", { diet: "veg", allergens: ["peanut"], city: "Pune" })).token;
+    const r = await api("/api/chat", { messages: chat.slice(-12) });
+    const reply = r.reply || "Please try again.";
+    chat.push({ role: "model", text: reply.slice(0, 4000) });
+    wait.remove();
+    say(reply, "bot");
+    await showCart();
+    if (r.preview) showPreview(r.preview);
+    else if (r.tools_used.some((t) => t === "add_to_cart" || t === "update_cart")) showPreview(null);
+  } catch (e) {
+    wait.remove();
+    chat.pop();
+    say("Sorry, something went wrong: " + e.message, "bot");
+  }
+  busy = false;
+  $("send").disabled = false;
+}
+
+$("form").onsubmit = (event) => {
+  event.preventDefault();
+  sendMessage($("text").value.trim());
+};
+for (const chip of $("chips").children) chip.onclick = () => sendMessage(chip.textContent);
+</script>
+</body>
+</html>

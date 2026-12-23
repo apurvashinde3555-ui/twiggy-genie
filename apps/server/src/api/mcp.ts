@@ -31,7 +31,7 @@ async function run(fn: () => Promise<unknown>) {
   }
 }
 
-function buildServer(userId: number) {
+export function buildServer(userId: number) {
   const server = new McpServer({ name: "twiggy-genie", version: "1.0.0" });
 
   server.registerTool(
