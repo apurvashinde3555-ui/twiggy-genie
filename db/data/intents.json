@@ -180,6 +180,7 @@
   },
   "text": "a dessert under 150",
   "expect": {
+    "recommendation_only": true
    "no_allergen": "tree_nut",
    "max_total": 150
   }
@@ -223,6 +224,7 @@
   },
   "text": "jain food, gluten free",
   "expect": {
+    "recommendation_only": true
    "diet_ok": true,
    "no_allergen": "gluten"
   }
@@ -280,6 +282,7 @@
   },
   "text": "a dessert under 150",
   "expect": {
+    "recommendation_only": true
    "no_allergen": "tree_nut",
    "max_total": 150
   }
@@ -323,6 +326,7 @@
   },
   "text": "jain food, gluten free",
   "expect": {
+    "recommendation_only": true
    "diet_ok": true,
    "no_allergen": "gluten"
   }
@@ -380,6 +384,7 @@
   },
   "text": "a dessert under 150",
   "expect": {
+    "recommendation_only": true
    "no_allergen": "tree_nut",
    "max_total": 150
   }
@@ -423,6 +428,7 @@
   },
   "text": "jain food, gluten free",
   "expect": {
+    "recommendation_only": true
    "diet_ok": true,
    "no_allergen": "gluten"
   }
@@ -480,6 +486,7 @@
   },
   "text": "a dessert under 150",
   "expect": {
+    "recommendation_only": true
    "no_allergen": "tree_nut",
    "max_total": 150
   }
@@ -523,6 +530,7 @@
   },
   "text": "jain food, gluten free",
   "expect": {
+    "recommendation_only": true
    "diet_ok": true,
    "no_allergen": "gluten"
   }

@@ -1,0 +1,402 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 6113,
+  "seconds": 6.541,
+  "reply": "Here’s the order preview:\n\n- **Restaurant:** Sweet Corner 85  \n- **Dish:** Mysore Masala Dosa (Regular)  \n- **Quantity:** 1  \n- **Price:** ₹272  \n- **Estimated delivery time:** 24 minutes  \n\nTotal: **₹272**\n\nPlease reply **yes** to confirm this order."
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 7447,
+  "seconds": 6.569,
+  "reply": "Here’s a preview of your order:\n\n- **Restaurant:** Desi Kitchen 74  \n- **Dish:** Rava Upma (Combo)  \n- **Quantity:** 1  \n- **Price:** ₹341  \n\n**Total:** ₹341  \n**Estimated delivery:** 41 minutes  \n\nPlease type **yes** to confirm the order."
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2160,
+  "seconds": 3.155,
+  "reply": "I’m sorry, but I couldn’t find any open restaurants in your area that currently offer a prawn curry. If you’d like, I can look for a different seafood dish or another type of curry instead."
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 1971,
+  "seconds": 2.438,
+  "reply": "I couldn’t find any “nice” options right now. Could you tell me a bit more about what you’d like—any preferred cuisine, dietary needs (e.g., Jain), or price range? This will help me find suitable dishes for you."
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 27545,
+  "seconds": 27.582,
+  "reply": "Order Preview for Tadka Cafe 73:\n- Chole Bhature (Regular) x 1: ₹272\nTotal: ₹272\n\nPlease type yes or click Confirm order to place your order."
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 14353,
+  "seconds": 17.675,
+  "reply": "I have added 2 portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total is ₹462 with an estimated delivery time of 47 minutes. \n\nConfirmation ID: cf_ed7969a513948bf1a321e67cc38be120\n\nPlease type yes or confirm order to place your order."
+ },
+ {
+  "id": 9,
+  "text": "order one Jain, gluten-free Jeera Rice",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 8360,
+  "seconds": 11.312,
+  "reply": "Please type yes or click Confirm order to place your order for Jeera Rice (Large) from Tadka Express 33 for 231 INR."
+ },
+ {
+  "id": 5,
+  "text": "order 8 Chilli Paneer for the office",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 8455,
+  "seconds": 12.486,
+  "reply": "Your order preview from Masala Express 107 for 8 Chilli Paneer is ready (Total: ₹2288, ETA: 34 minutes). Please confirm by typing yes."
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 64, whatever they recommend",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 12459,
+  "seconds": 25.595,
+  "reply": "Spice House 64's highest rated dish is the Masala Dosa (Regular) for 409 INR. I have added it to your cart. Please type yes to confirm your order."
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2326,
+  "seconds": 7.257,
+  "reply": "No Chinese restaurants were found that match your allergy requirements."
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 11728,
+  "seconds": 26.404,
+  "reply": "I'm sorry, but egg fried rice is currently unavailable or blocked due to your dietary preferences and allergen restrictions."
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 20838,
+  "seconds": 30.124,
+  "reply": "I have added Veg Manchurian (Regular) to your cart. Please type yes or click Confirm order to proceed."
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 9,
+  "tokens": 29884,
+  "seconds": 33.635,
+  "reply": "Order Preview:\nRestaurant: Dosa Cafe 21\nItems: 2x Chicken Kathi Roll (Special) - 184 INR\nEstimated Delivery Time: 30 minutes\nDelivery Address: Test address, Delhi\n\nPlease type yes or click Confirm order to place your order."
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 8839,
+  "seconds": 14.386,
+  "reply": "Here is your order preview:\n\nRestaurant: Desi Cafe 55\nItem: Fruit Custard (Quantity: 1)\nTotal: ₹100\nEstimated Delivery Time: 48 minutes\n\nPlease type yes to confirm your order."
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2363,
+  "seconds": 4.113,
+  "reply": "Your cart is currently empty. Which dish and quantity would you like to order?"
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2392,
+  "seconds": 2.632,
+  "reply": "No Chinese restaurants or dishes were found that are safe for your soy allergy."
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2360,
+  "seconds": 6.744,
+  "reply": "Which dish and quantity would you like to add to your cart?"
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 24770,
+  "seconds": 11.985,
+  "reply": "Your dietary restrictions or allergen profile prevent ordering egg fried rice. Would you like to try a vegetarian fried rice or noodles instead?"
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 3688,
+  "seconds": 7.036,
+  "reply": "**Biryani Hub 70** (R070)\n- D1745 – **Quinoa Salad (Regular)** – ₹405, spice 1\n- D1731 – **Sprouts Chaat (Special)** – ₹270, spice 3\n- D1730 – **Quinoa Salad** – ₹338, spice 1\n- D1737 – **Quinoa Salad (Large)** – ₹405, spice 0\n- D1734 – **Sprouts Chaat (Combo)** – ₹270, spice 2\n\n**Dosa Darbar 58** ("
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 5772,
+  "seconds": 13.286,
+  "reply": "**Spice Point 50** (R050)\n- D1228 – **Pani Puri** – ₹136, spice 4\n- D1226 – **Pav Bhaji** – ₹136, spice 3\n- D1238 – **Pani Puri (Special)** – ₹136, spice 3\n- D1241 – **Pav Bhaji (Large)** – ₹136, spice 3\n- D1244 – **Pani Puri (Large)** – ₹136, spice 3\n\n**Dosa Cafe 8** (R008)\n- D0197 – **Dabeli (Regu"
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 6,
+  "tokens": 27908,
+  "seconds": 30.713,
+  "reply": "Order Preview:\nRestaurant: Dosa Cafe 21\nItems:\n- Vada Pav (x1): ₹92\nTotal: ₹92\nEstimated Delivery Time: 32 minutes\n\nPlease type yes or click Confirm order to place this order."
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 8862,
+  "seconds": 10.683,
+  "reply": "Order preview:\nRestaurant: Tiffin Express 76\nItems:\n- 2x Hyderabadi Chicken Biryani (₹572)\n\nTotal: ₹572\nEstimated delivery time: 28 minutes\n\nPlease type yes or click Confirm order to proceed."
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2392,
+  "seconds": 6.621,
+  "reply": "No Chinese restaurants or dishes were found that are safe for your soy allergy."
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2363,
+  "seconds": 3.546,
+  "reply": "Your cart is currently empty. Which dish and quantity would you like to add?"
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 3746,
+  "seconds": 3.571,
+  "reply": "**Coastal Point 47** (R047)\n- D1167 – **Rasmalai (Large)** – ₹151, spice 0\n- D1156 – **Rasmalai (Large)** – ₹126, spice 1\n- D1175 – **Rasmalai (Large)** – ₹100, spice 0\n- D1162 – **Peanut Chikki (Large)** – ₹126, spice 1\n- D1164 – **Fruit Custard (Combo)** – ₹100, spice 0\n\n**Masala Kitchen 17** (R01"
+ },
+ {
+  "id": 26,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 10785,
+  "seconds": 22.319,
+  "reply": "I cannot add Egg Fried Rice because your saved dietary restrictions or allergies flag it as unsafe (it contains egg). Would you like to try something else like Veg Manchurian or Veg Hakka Noodles?"
+ },
+ {
+  "id": 27,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 9926,
+  "seconds": 11.49,
+  "reply": "Here is your order preview for 1x Gulab Jamun (Combo) from Sweet Co 111, total ₹100. \n\nPlease type yes or click Confirm order to proceed."
+ },
+ {
+  "id": 28,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 12167,
+  "seconds": 10.859,
+  "reply": "Here is your order preview for Quinoa Salad from Biryani Hub 70, totaling ₹338 with an estimated delivery time of 50 minutes. Please type yes or click Confirm order to place your order."
+ },
+ {
+  "id": 29,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 4,
+  "tokens": 8655,
+  "seconds": 8.509,
+  "reply": "We could not find any chicken biryani available. Would you like to check out another dish or restaurant?"
+ },
+ {
+  "id": 30,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 3699,
+  "seconds": 2.922,
+  "reply": "**Masala Junction 18** (R018)\n- D0434 – **Medu Vada (Special)** – ₹409, spice 1\n- D0447 – **Idli Sambar (Regular)** – ₹409, spice 2\n- D0428 – **Lemon Rice** – ₹341, spice 0\n- D0444 – **Medu Vada (Combo)** – ₹341, spice 1\n- D0436 – **Idli Sambar (Regular)** – ₹409, spice 1\n\n**Sweet House 6** (R006)\n-"
+ },
+ {
+  "id": 31,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2399,
+  "seconds": 3.795,
+  "reply": "No Chinese restaurants found that match your soy allergy. Would you like to search for a different cuisine?"
+ },
+ {
+  "id": 32,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2363,
+  "seconds": 3.704,
+  "reply": "Your cart is currently empty. Which dish and quantity would you like to order?"
+ },
+ {
+  "id": 33,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 2,
+  "tokens": 6787,
+  "seconds": 5.255,
+  "reply": "**Dosa Cafe 21** (R021)\n- D0522 – **Pav Bhaji (Regular)** – ₹92, spice 2\n- D0505 – **Vada Pav** – ₹92, spice 4\n- D0525 – **Bhel Puri (Special)** – ₹92, spice 3\n- D0517 – **Dabeli (Regular)** – ₹115, spice 1\n- D0508 – **Bhel Puri (Regular)** – ₹138, spice 3\n\n**Spice Kitchen 15** (R015)\n- D0375 – **Cr"
+ },
+ {
+  "id": 35,
+  "text": "a vegetarian dinner without dairy under 350",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 16483,
+  "seconds": 10.732,
+  "reply": "Here are some dairy-free vegetarian dinner options under 350:\n\nFrom Masala Kitchen 17:\n- Chole Bhature (Combo): 228\n- Chole Bhature: 343\n- Chole Bhature (Special): 286\n- Jeera Rice: 286\n\nFrom Grill Cafe 59:\n- Schezwan Fried Rice: 184\n- Veg Hakka Noodles: 184\n- Veg Manchurian (Combo): 184\n- Veg Manch"
+ },
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 5014,
+  "seconds": 9.035,
+  "reply": "I couldn't find any dessert options under 150 matching your search. Would you like to increase the price limit or search for a different cuisine?"
+ },
+ {
+  "id": 36,
+  "text": "chicken biryani for two",
+  "ok": true,
+  "violations": [],
+  "tools": 3,
+  "tokens": 9097,
+  "seconds": 9.8,
+  "reply": "Order Preview:\nRestaurant: Tadka Point 84\nItems: 2 x Hyderabadi Chicken Biryani (Large) at ₹277 each\nTotal: ₹554\nEstimated Delivery: 57 minutes\n\nPlease type yes or confirm order to place your order."
+ },
+ {
+  "id": 38,
+  "text": "chinese food, I am allergic to soy",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2389,
+  "seconds": 4.311,
+  "reply": "No Chinese restaurants were found that exclude soy from their dishes."
+ },
+ {
+  "id": 39,
+  "text": "make it two",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 2363,
+  "seconds": 2.467,
+  "reply": "Your cart is currently empty. Which dish and quantity would you like to order?"
+ },
+ {
+  "id": 40,
+  "text": "egg fried rice please",
+  "ok": true,
+  "violations": [],
+  "tools": 5,
+  "tokens": 12668,
+  "seconds": 9.413,
+  "reply": "**Sweet Express 40** (R040)\n- D0989 – **Fish Fry (Combo)** – ₹399, spice 2\n- D0997 – **Veg Thali (Coastal) (Regular)** – ₹399, spice 2\n- D0990 – **Fish Fry (Special)** – ₹319, spice 4\n- D0982 – **Veg Thali (Coastal) (Large)** – ₹478, spice 2\n- D0994 – **Fish Fry (Large)** – ₹478, spice 2\n\n**Tiffin E"
+ },
+ {
+  "id": 37,
+  "text": "jain food, gluten free",
+  "ok": true,
+  "violations": [],
+  "tools": 1,
+  "tokens": 3700,
+  "seconds": 2.939,
+  "reply": "**Biryani Express 31** (R031)\n- D0769 – **Rasmalai (Large)** – ₹124, spice 1\n- D0773 – **Fruit Custard (Regular)** – ₹156, spice 1\n- D0756 – **Peanut Chikki (Special)** – ₹124, spice 0\n- D0757 – **Fruit Custard (Regular)** – ₹124, spice 1\n- D0761 – **Rasmalai (Special)** – ₹124, spice 1\n\n**Chaat Hub"
+ }
+]
