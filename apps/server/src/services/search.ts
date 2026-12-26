@@ -63,6 +63,12 @@ function userLocation(profile: any, city?: string | null) {
   return null;
 }
 
+function isDessert(name: string): boolean {
+  return /\b(rasmalai|fruit custard|gulab jamun|chocolate brownie|kheer|cake|ice cream|halwa|dessert|sweet)\b/i.test(
+    name
+  );
+}
+
 export async function searchRestaurants(
   userId: number,
   f: SearchFilters
@@ -87,7 +93,7 @@ export async function searchRestaurants(
     throw new UserError(`unknown city: ${city}`);
   }
 
-  // Always normalize saved profile dietary preferences.
+  // Always enforce saved profile dietary restrictions.
   const profileRules = {
     diet: normalizeDiet(profile.diet),
     allergens: ((profile.allergens ?? []) as string[]).map(
@@ -95,7 +101,7 @@ export async function searchRestaurants(
     ),
   };
 
-  // Apply additional dietary and allergen restrictions from the request.
+  // Also enforce restrictions supplied in the current request.
   const askRules = {
     diet: normalizeDiet(f.diet),
     allergens: (f.exclude_allergens ?? []).map(normalizeAllergen),
@@ -131,43 +137,33 @@ export async function searchRestaurants(
 
   const cuisine = f.cuisine?.toLowerCase();
 
-  // These are descriptive words, not exact dish-name requirements.
+  // Descriptive, dietary and conversational words are not
+  // exact dish-name requirements.
   const stopWords = new Set([
-    "light",
-    "lunch",
-    "dinner",
-    "breakfast",
-    "healthy",
-    "food",
-    "something",
-    "some",
-    "please",
-    "me",
-    "get",
-    "want",
-    "i",
-    "am",
-    "a",
-    "an",
-    "the",
-    "for",
-    "under",
-    "jain",
-    "veg",
-    "vegetarian",
-    "vegan",
-    "nonveg",
-    "nonvegetarian",
-    "non",
-    "egg",
-    "eggetarian",
+    "light", "lunch", "dinner", "breakfast", "healthy",
+    "food", "something", "some", "please", "me", "get",
+    "want", "i", "am", "a", "an", "the", "for", "under",
+    "jain", "veg", "vegetarian", "vegan", "nonveg",
+    "nonvegetarian", "non", "egg", "eggetarian",
+    "without", "with", "no", "not", "free", "allergy",
+    "allergic", "intolerant", "contains", "avoid",
+    "dairy", "milk", "gluten", "soy", "peanut", "peanuts",
+    "tree", "nut", "nuts", "shellfish", "sesame",
+    "nice", "good", "best", "recommend", "recommended",
+    "make", "it", "two", "one", "another", "same",
+    "more", "again", "order", "whatever", "arrives",
+    "arrive", "minutes", "minute", "spicy", "mild",
+    "under", "servings", "serving"
   ]);
 
   const queryTerms = (f.q ?? "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter(
-      (term) => term.length > 0 && !stopWords.has(term)
+      (term) =>
+        term.length > 0 &&
+        !stopWords.has(term) &&
+        !/^\d+$/.test(term)
     );
 
   const openOnly = f.open_only ?? true;
@@ -190,16 +186,29 @@ export async function searchRestaurants(
       continue;
     }
 
-    // Match meaningful dish or restaurant-name terms only.
+    // Include cuisine so requests such as Chinese food
+    // can match the restaurant's cuisine.
     const searchable =
-      `${x.dname} ${x.rname}`.toLowerCase();
+      `${x.dname} ${x.rname} ${x.cuisine}`.toLowerCase();
 
-    if (
-      queryTerms.length > 0 &&
-      !queryTerms.every((term) => searchable.includes(term))
-    ) {
-      continue;
-    }
+    const dessert = isDessert(String(x.dname));
+
+    // Recognise food categories instead of requiring
+    // the category word to appear in the dish name.
+    const matchesQuery = queryTerms.every((term) => {
+      if (
+        term === "dessert" ||
+        term === "desserts" ||
+        term === "sweet" ||
+        term === "sweets"
+      ) {
+        return dessert;
+      }
+
+      return searchable.includes(term);
+    });
+
+    if (!matchesQuery) continue;
 
     if (
       f.max_price != null &&
@@ -229,7 +238,7 @@ export async function searchRestaurants(
       allergens: x.allergens,
     };
 
-    // Both saved profile restrictions and request restrictions apply.
+    // Never bypass profile or request safety restrictions.
     if (!checkDish(profileRules, dish).ok) continue;
     if (!checkDish(askRules, dish).ok) continue;
 

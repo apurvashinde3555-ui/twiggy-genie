@@ -19,6 +19,10 @@ SEARCH AND RECOMMENDATIONS:
 - When a user asks for a meal, food recommendation, lunch, dinner, breakfast or something to eat, call search_restaurants.
 - Do not ask the user to name a dish before searching.
 - Use the user's saved dietary preferences and allergies. Never ignore them.
+- Always use the user's saved profile city for restaurant searches.
+- Never ask the user for their city if it is already saved in their profile.
+- If the user has not explicitly mentioned another city, omit the city argument and let the search tool use the saved profile city.
+- Never guess or override the saved profile city.
 - For a Jain user, search using diet "jain".
 - For a general request such as "light Jain lunch", do not treat words like "light" or "lunch" as exact dish names.
 - Set limit to 3.
@@ -52,6 +56,7 @@ const body = z.object({
     .min(1)
     .max(30),
 });
+
 function menu(restaurants: any[]) {
   const recommendations = restaurants
     .map((r) =>
@@ -78,6 +83,7 @@ async function requestProvider(
   tools: any[]
 ) {
   const isGroq = provider === "groq";
+
   const apiKey = isGroq
     ? process.env.GROQ_API_KEY
     : process.env.GEMINI_API_KEY;
@@ -119,7 +125,9 @@ async function requestProvider(
       const details = await response.text();
 
       throw Object.assign(
-        new Error(`${provider} request failed (${response.status}): ${details}`),
+        new Error(
+          `${provider} request failed (${response.status}): ${details}`
+        ),
         {
           status: response.status,
           provider,
@@ -137,6 +145,8 @@ async function requestProvider(
       );
     }
 
+    // Preserve the complete provider response message, including
+    // provider-specific fields such as Gemini thought signatures.
     return {
       ...message,
       usage: data.usage,
@@ -147,8 +157,23 @@ async function requestProvider(
   }
 }
 
-async function askAI(messages: any[], tools: any[]) {
-  const providers: Array<"groq" | "gemini"> = ["groq", "gemini"];
+/**
+ * First request:
+ *   Try Groq, then Gemini if Groq fails.
+ *
+ * Following requests in the same conversation:
+ *   Stay with the provider that handled the first successful request.
+ *   This prevents mixing provider-specific tool-call history.
+ */
+async function askAI(
+  messages: any[],
+  tools: any[],
+  preferredProvider?: "groq" | "gemini"
+) {
+  const providers: Array<"groq" | "gemini"> = preferredProvider
+    ? [preferredProvider]
+    : ["groq", "gemini"];
+
   const errors: any[] = [];
 
   for (const provider of providers) {
@@ -156,7 +181,9 @@ async function askAI(messages: any[], tools: any[]) {
       const result = await requestProvider(provider, messages, tools);
 
       if (provider === "gemini") {
-        console.warn("AI fallback active: Gemini handled the request");
+        console.warn("AI provider active: Gemini");
+      } else {
+        console.log("AI provider active: Groq");
       }
 
       return result;
@@ -170,9 +197,9 @@ async function askAI(messages: any[], tools: any[]) {
     }
   }
 
-  const allRateLimited = errors.every(
-    (error) => error?.status === 429
-  );
+  const allRateLimited =
+    errors.length > 0 &&
+    errors.every((error) => error?.status === 429);
 
   throw Object.assign(
     new Error("All AI providers are currently unavailable"),
@@ -195,10 +222,14 @@ router.post("/api/chat", requireAuth, async (req, res) => {
   }
 
   const server = buildServer((req as any).userId);
-  const client = new Client({ name: "genie-web", version: "1.0.0" });
+  const client = new Client({
+    name: "genie-web",
+    version: "1.0.0",
+  });
 
   try {
-    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const [clientSide, serverSide] =
+      InMemoryTransport.createLinkedPair();
 
     await server.connect(serverSide);
     await client.connect(clientSide);
@@ -231,13 +262,21 @@ router.post("/api/chat", requireAuth, async (req, res) => {
       .toLowerCase();
 
     const toolsUsed: string[] = [];
+
     let preview: unknown = null;
     let found: any[] = [];
     let total = 0;
-    let providerUsed = "";
+
+    // Empty until the first successful provider response.
+    let providerUsed: "groq" | "gemini" | "" = "";
 
     for (let step = 0; step < 6; step++) {
-      const msg = await askAI(messages, tools);
+      // After the first successful call, keep using the same provider.
+      const msg = await askAI(
+        messages,
+        tools,
+        providerUsed || undefined
+      );
 
       total += msg.usage?.total_tokens ?? 0;
       providerUsed = msg.provider;
@@ -249,7 +288,9 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           found.length > 0 &&
           toolsUsed.every((t) => t === "search_restaurants");
 
-        const reply = onlySearch ? menu(found) : (msg.content ?? "");
+        const reply = onlySearch
+          ? menu(found)
+          : (msg.content ?? "");
 
         return res.json({
           reply,
@@ -260,9 +301,18 @@ router.post("/api/chat", requireAuth, async (req, res) => {
         });
       }
 
+      // Preserve every assistant message field, including metadata
+      // returned by the selected AI provider.
+      const {
+        usage: _usage,
+        provider: _provider,
+        ...assistantMessage
+      } = msg;
+
       messages.push({
+        ...assistantMessage,
         role: "assistant",
-        content: msg.content ?? "",
+        content: assistantMessage.content ?? "",
         tool_calls: calls,
       });
 
@@ -278,11 +328,13 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           } catch {
             raw = {};
             text = "Invalid tool arguments";
+
             messages.push({
               role: "tool",
               tool_call_id: call.id,
               content: text,
             });
+
             continue;
           }
 
@@ -290,6 +342,8 @@ router.post("/api/chat", requireAuth, async (req, res) => {
             Object.entries(raw).filter(([, v]) => v !== null)
           );
 
+          // Do not allow the AI to override the user's saved city
+          // unless the user explicitly mentioned another city.
           if (
             name === "search_restaurants" &&
             args.city &&
@@ -297,9 +351,10 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           ) {
             delete args.city;
           }
+
           if (name === "search_restaurants") {
-  console.log("GENIE SEARCH ARGUMENTS:", args);
-}
+            console.log("GENIE SEARCH ARGUMENTS:", args);
+          }
 
           const out: any = await client.callTool({
             name,
@@ -307,6 +362,7 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           });
 
           text = out.content?.[0]?.text ?? "";
+
           toolsUsed.push(name);
 
           if (!out.isError && name === "search_restaurants") {
@@ -347,14 +403,16 @@ router.post("/api/chat", requireAuth, async (req, res) => {
     if (e?.status === 429) {
       return res.status(429).json({
         error: "ai_limit",
-        message: "Both AI providers have reached their request limits. Please try again later.",
+        message:
+          "Both AI providers have reached their request limits. Please try again later.",
       });
     }
 
     if (e?.status === 503) {
       return res.status(503).json({
         error: "ai_unavailable",
-        message: "AI services are temporarily unavailable. Please try again shortly.",
+        message:
+          "AI services are temporarily unavailable. Please try again shortly.",
       });
     }
 
