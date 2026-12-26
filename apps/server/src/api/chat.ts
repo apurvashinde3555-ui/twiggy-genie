@@ -45,6 +45,47 @@ SAFETY:
 
 Reply briefly in plain text, without emojis.`;
 
+// Track conversational peanut restrictions in message order.
+// Restrictions remain active until explicitly withdrawn.
+// Saved profile restrictions are independently enforced by the search service.
+function getConversationAllergens(messages: string[]): string[] {
+  let peanutRestricted = false;
+
+  for (const message of messages) {
+    const text = message.toLowerCase();
+    const mentionsPeanut = /\bpeanuts?\b/.test(text);
+
+    // A denial must never activate an allergy restriction.
+    const deniesPeanutAllergy =
+      mentionsPeanut &&
+      /\b(?:not allergic|no allergy|not have an allergy|don't have an allergy|do not have an allergy|no longer allergic)\b/.test(text);
+
+    // An explicit withdrawal clears the conversational restriction.
+    const withdrawPeanutRestriction =
+      (mentionsPeanut &&
+        /\b(?:remove|ignore|withdraw|clear|stop applying|do not apply|don't apply)\b/.test(text)) ||
+      (/\b(?:do not apply|don't apply|remove|ignore|withdraw|clear|stop applying)\b/.test(text) &&
+        /\b(?:any|all|previous|existing|additional)\b/.test(text) &&
+        /\ballergy restrictions?\b/.test(text));
+
+    if (deniesPeanutAllergy || withdrawPeanutRestriction) {
+      peanutRestricted = false;
+      continue;
+    }
+
+    // Activate restriction when peanuts are explicitly restricted.
+    const explicitlyRestrictsPeanuts =
+      mentionsPeanut &&
+      /\b(?:allerg(?:y|ic|ies)|intoleran(?:t|ce)|avoid|exclude|without|no|must not|never|free)\b/.test(text);
+
+    if (explicitlyRestrictsPeanuts) {
+      peanutRestricted = true;
+    }
+  }
+
+  return peanutRestricted ? ["peanut"] : [];
+}
+
 const body = z.object({
   messages: z
     .array(
@@ -74,7 +115,7 @@ function menu(restaurants: any[]) {
 
   return recommendations
     ? `${recommendations}\n\nWhich dish would you like to try, and how many?`
-    : "I couldn't find matching dishes. Would you like to try another option?";
+    : "I couldn't find matching dishes. No dishes currently meet your dietary and allergy requirements.";
 }
 
 async function requestProvider(
@@ -145,8 +186,7 @@ async function requestProvider(
       );
     }
 
-    // Preserve the complete provider response message, including
-    // provider-specific fields such as Gemini thought signatures.
+    // Preserve complete provider response, including Gemini metadata.
     return {
       ...message,
       usage: data.usage,
@@ -161,9 +201,8 @@ async function requestProvider(
  * First request:
  *   Try Groq, then Gemini if Groq fails.
  *
- * Following requests in the same conversation:
+ * Following requests:
  *   Stay with the provider that handled the first successful request.
- *   This prevents mixing provider-specific tool-call history.
  */
 async function askAI(
   messages: any[],
@@ -255,11 +294,15 @@ router.post("/api/chat", requireAuth, async (req, res) => {
       })),
     ];
 
-    const said = p.data.messages
+    const userMessages = p.data.messages
       .filter((m) => m.role === "user")
-      .map((m) => m.text)
-      .join(" ")
-      .toLowerCase();
+      .map((m) => m.text);
+
+    const said = userMessages.join(" ").toLowerCase();
+
+    // Keep conversational restrictions active until explicitly withdrawn.
+    const conversationAllergens =
+      getConversationAllergens(userMessages);
 
     const toolsUsed: string[] = [];
 
@@ -271,7 +314,6 @@ router.post("/api/chat", requireAuth, async (req, res) => {
     let providerUsed: "groq" | "gemini" | "" = "";
 
     for (let step = 0; step < 6; step++) {
-      // After the first successful call, keep using the same provider.
       const msg = await askAI(
         messages,
         tools,
@@ -301,8 +343,7 @@ router.post("/api/chat", requireAuth, async (req, res) => {
         });
       }
 
-      // Preserve every assistant message field, including metadata
-      // returned by the selected AI provider.
+      // Preserve complete assistant message fields and provider metadata.
       const {
         usage: _usage,
         provider: _provider,
@@ -342,8 +383,7 @@ router.post("/api/chat", requireAuth, async (req, res) => {
             Object.entries(raw).filter(([, v]) => v !== null)
           );
 
-          // Do not allow the AI to override the user's saved city
-          // unless the user explicitly mentioned another city.
+          // Do not allow AI to override saved city unless user mentioned it.
           if (
             name === "search_restaurants" &&
             args.city &&
@@ -353,6 +393,16 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           }
 
           if (name === "search_restaurants") {
+            // Enforce conversational restrictions independently of AI arguments.
+            args.exclude_allergens = [
+              ...new Set([
+                ...(Array.isArray(args.exclude_allergens)
+                  ? args.exclude_allergens
+                  : []),
+                ...conversationAllergens,
+              ]),
+            ];
+
             console.log("GENIE SEARCH ARGUMENTS:", args);
           }
 
@@ -389,14 +439,14 @@ router.post("/api/chat", requireAuth, async (req, res) => {
         });
       }
 
-      // Return restaurant search results directly.
-      // Avoid an unnecessary second AI request.
+      // Return search results directly, including empty results.
       if (
         calls.length > 0 &&
         calls.every(
           (call: any) =>
             call.function.name === "search_restaurants"
-        ) ) {
+        )
+      ) {
         return res.json({
           reply: menu(found),
           tools_used: toolsUsed,
