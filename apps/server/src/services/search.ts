@@ -154,7 +154,10 @@ export async function searchRestaurants(
     "make", "it", "two", "one", "another", "same",
     "more", "again", "order", "whatever", "arrives",
     "arrive", "minutes", "minute", "spicy", "mild",
-    "under", "servings", "serving"
+    "under", "servings", "serving",
+    "show", "all", "available", "dishes", "dish",
+"find", "in", "pune", "available", "options",
+"list", "suggest", "suggestions"
   ]);
 
   const queryTerms = (f.q ?? "")
