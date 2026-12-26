@@ -396,9 +396,7 @@ router.post("/api/chat", requireAuth, async (req, res) => {
         calls.every(
           (call: any) =>
             call.function.name === "search_restaurants"
-        ) &&
-        found.length > 0
-      ) {
+        ) ) {
         return res.json({
           reply: menu(found),
           tools_used: toolsUsed,
