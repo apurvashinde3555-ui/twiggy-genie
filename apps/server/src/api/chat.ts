@@ -388,6 +388,25 @@ router.post("/api/chat", requireAuth, async (req, res) => {
           content: text.slice(0, 4000),
         });
       }
+
+      // Return restaurant search results directly.
+      // Avoid an unnecessary second AI request.
+      if (
+        calls.length > 0 &&
+        calls.every(
+          (call: any) =>
+            call.function.name === "search_restaurants"
+        ) &&
+        found.length > 0
+      ) {
+        return res.json({
+          reply: menu(found),
+          tools_used: toolsUsed,
+          preview,
+          tokens: total,
+          ai_provider: providerUsed,
+        });
+      }
     }
 
     return res.json({
