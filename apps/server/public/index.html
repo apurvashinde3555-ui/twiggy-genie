@@ -187,7 +187,7 @@ async function sendMessage(text) {
   chat.push({ role: "user", text });
   const wait = say("Genie is thinking...", "bot typing");
   try {
-    if (!token) token = (await api("/api/eval/token", { diet: "veg", allergens: ["peanut"], city: "Pune" })).token;
+if (!token) token = (await api("/api/eval/token", { diet: "veg", allergens: [], city: "Pune" })).token;
     const r = await api("/api/chat", { messages: chat.slice(-12) });
     const reply = r.reply || "Please try again.";
     chat.push({ role: "model", text: reply.slice(0, 4000) });
