@@ -125,6 +125,7 @@ export async function searchRestaurants(
           d.jain_friendly,
           d.spice_level,
           d.allergens,
+          d.allergen_status,
           d.price,
           d.prep_minutes,
           d.rating as drating
@@ -230,13 +231,14 @@ export async function searchRestaurants(
     ) {
       continue;
     }
+const dish = {
+  name: x.dname,
+  veg_type: x.veg_type,
+  jain_friendly: x.jain_friendly,
+  allergens: x.allergens,
+  allergen_status: x.allergen_status,
+};
 
-    const dish = {
-      name: x.dname,
-      veg_type: x.veg_type,
-      jain_friendly: x.jain_friendly,
-      allergens: x.allergens,
-    };
 
     // Never bypass profile or request safety restrictions.
     if (!checkDish(profileRules, dish).ok) continue;

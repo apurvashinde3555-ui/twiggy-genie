@@ -36,9 +36,10 @@ export async function viewCart(userId: number) {
   const c = (await db.query("select restaurant_id from carts where user_id = $1", [userId])).rows[0];
   const rows = (
     await db.query(
-      `select ci.dish_id, ci.quantity, d.name, d.price, d.veg_type, d.jain_friendly, d.allergens,
-              d.restaurant_id, r.name as restaurant_name, r.is_open
-       from cart_items ci
+      `select ci.dish_id, ci.quantity, d.name, d.price, d.veg_type,
+        d.jain_friendly, d.allergens, d.allergen_status,
+        d.restaurant_id, r.name as restaurant_name, r.is_open
+         from cart_items ci
        join dishes d on d.id = ci.dish_id
        join restaurants r on r.id = d.restaurant_id
        where ci.user_id = $1

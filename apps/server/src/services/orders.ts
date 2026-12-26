@@ -22,7 +22,7 @@ async function loadCart(userId: number, q: any = db) {
   return (
     await q.query(
       `select ci.dish_id, ci.quantity, d.name, d.price, d.veg_type,
-              d.jain_friendly, d.allergens, d.prep_minutes,
+             d.jain_friendly, d.allergens, d.allergen_status, d.prep_minutes,
               d.restaurant_id, r.name as restaurant_name,
               r.is_open, r.lat, r.lng
        from cart_items ci

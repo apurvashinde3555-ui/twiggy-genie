@@ -1,12 +1,21 @@
+
 export type RuleDish = {
   name: string;
   veg_type: string;
   jain_friendly: boolean;
   allergens: string[];
+  allergen_status?: string;
 };
 
-export type Rules = { diet: string | null; allergens: string[] };
-export type Check = { ok: true } | { ok: false; reason: string };
+export type Rules = {
+  diet: string | null;
+  allergens: string[];
+};
+
+export type Check =
+  | { ok: true; status: "safe" }
+  | { ok: false; status: "blocked"; reason: string }
+  | { ok: false; status: "unverified"; reason: string };
 
 const ALIASES: Record<string, string> = {
   peanuts: "peanut",
@@ -32,16 +41,46 @@ export function normalizeAllergen(a: string): string {
 
 export function checkDish(rules: Rules, dish: RuleDish): Check {
   const diet = rules.diet;
+
   if (diet === "veg" && dish.veg_type !== "veg")
-    return { ok: false, reason: `${dish.name} is not vegetarian` };
+    return {
+      ok: false,
+      status: "blocked",
+      reason: `${dish.name} is not vegetarian`,
+    };
+
   if (diet === "jain" && !(dish.veg_type === "veg" && dish.jain_friendly))
-    return { ok: false, reason: `${dish.name} is not Jain-friendly` };
+    return {
+      ok: false,
+      status: "blocked",
+      reason: `${dish.name} is not Jain-friendly`,
+    };
+
   if (diet === "eggetarian" && dish.veg_type === "nonveg")
-    return { ok: false, reason: `${dish.name} contains meat` };
+    return {
+      ok: false,
+      status: "blocked",
+      reason: `${dish.name} contains meat`,
+    };
 
   const mine = rules.allergens.map(normalizeAllergen);
-  const hit = dish.allergens.filter((a) => mine.includes(normalizeAllergen(a)));
-  if (hit.length) return { ok: false, reason: `${dish.name} contains ${hit.join(", ")}` };
+  const hit = (dish.allergens ?? []).filter((a) =>
+    mine.includes(normalizeAllergen(a))
+  );
 
-  return { ok: true };
+  if (hit.length)
+    return {
+      ok: false,
+      status: "blocked",
+      reason: `${dish.name} contains ${hit.join(", ")}`,
+    };
+
+  if (mine.length > 0 && dish.allergen_status !== "verified")
+    return {
+      ok: false,
+      status: "unverified",
+      reason: `Allergen information for ${dish.name} has not been verified. Please confirm with the restaurant.`,
+    };
+
+  return { ok: true, status: "safe" };
 }

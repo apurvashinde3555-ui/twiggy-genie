@@ -51,6 +51,10 @@ create table if not exists dishes (
   prep_minutes int not null,
   rating numeric(2,1)
 );
+ALTER TABLE dishes
+ADD COLUMN IF NOT EXISTS allergen_status text
+NOT NULL DEFAULT 'unknown'
+CHECK (allergen_status IN ('unknown', 'verified'));
 
 create table if not exists carts (
   user_id int primary key references users(id) on delete cascade,
